@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070d18">
+<title>PLAYER SYSTEM — Life RPG</title>
+<style>
+:root{
+  --bg:#060b14;--panel:#0b1524;--panel2:#0e1c2e;--line:rgba(65,174,255,.24);
+  --cyan:#56c8ff;--blue:#268bff;--text:#e7f4ff;--muted:#8299ad;
+  --green:#61e6b0;--gold:#ffd477;--red:#ff7888;
+  --glow:0 0 22px rgba(44,166,255,.13),inset 0 0 22px rgba(44,166,255,.035);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102b49 0%,#081321 42%,var(--bg) 78%);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.app{max-width:1440px;margin:auto;padding:22px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px;letter-spacing:.18em;font-weight:800}
+.brand-mark{width:38px;height:38px;border:1px solid var(--cyan);display:grid;place-items:center;color:var(--cyan);transform:rotate(45deg);box-shadow:0 0 18px #168bdf55}
+.brand-mark span{transform:rotate(-45deg);font-size:18px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.25em;font-weight:600}
+.top-meta{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:12px}
+.system-pill{border:1px solid var(--line);padding:7px 11px;color:var(--cyan);letter-spacing:.12em;background:#0a1b2c}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}
+.sidebar,.panel{background:linear-gradient(145deg,rgba(15,31,49,.94),rgba(7,16,29,.96));border:1px solid var(--line);box-shadow:var(--glow);position:relative}
+.sidebar{padding:14px;height:max-content;position:sticky;top:16px}
+.side-label{color:#57758e;font-size:10px;letter-spacing:.2em;padding:10px 10px 8px}
+.nav{display:grid;gap:5px}
+.nav button{border:1px solid transparent;background:transparent;color:#9bb0c3;text-align:left;padding:11px 10px;display:flex;gap:11px;align-items:center;transition:.18s}
+.nav button:hover,.nav button.active{background:linear-gradient(90deg,#12345199,transparent);border-color:#2d9ee855;color:#e9f8ff}
+.nav button.active{box-shadow:inset 2px 0 var(--cyan);color:var(--cyan)}
+.nav-icon{width:19px;text-align:center;font-size:16px}
+.sidebar-foot{margin-top:22px;padding:12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+main{min-width:0}
+.page-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:2px 0 16px}
+.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.22em;text-transform:uppercase}
+h1{font-size:25px;line-height:1.2;margin:5px 0 0;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.level-chip{border:1px solid #2b9fe966;background:#0b2033;padding:9px 13px;color:var(--cyan);font-weight:700;white-space:nowrap}
+.grid{display:grid;gap:14px}
+.overview{grid-template-columns:1.35fr 1fr 1fr 1fr;margin-bottom:14px}
+.panel{padding:16px;min-width:0}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.panel-title strong{font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+.panel-title span{font-size:10px;color:var(--muted)}
+.player-card{display:flex;align-items:center;gap:14px}
+.avatar{width:62px;height:62px;border:1px solid #4cc4ff88;background:linear-gradient(145deg,#12395a,#091522);display:grid;place-items:center;color:var(--cyan);font-size:25px;box-shadow:0 0 20px #1d9be733}
+.player-name{font-size:18px;font-weight:750}
+.player-rank{font-size:10px;letter-spacing:.17em;color:var(--cyan)}
+.stat-number{font-size:25px;font-weight:750;letter-spacing:.02em}
+.stat-caption{color:var(--muted);font-size:11px}
+.progress{height:6px;background:#172a3c;border-radius:20px;overflow:hidden;margin-top:9px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#1688e8,#65d9ff);box-shadow:0 0 12px #48c7ff88;border-radius:20px}
+.two-col{grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr)}
+.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}
+.quest{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #193149}
+.quest:first-of-type{border-top:0}
+.quest h3{font-size:13px;margin:0 0 3px}
+.quest p{font-size:11px;color:var(--muted);margin:0}
+.quest-right{text-align:right;white-space:nowrap}
+.reward{color:var(--gold);font-size:11px;margin-bottom:5px}
+.btn{border:1px solid #258dce88;background:#0d2a43;color:#bdeaff;padding:7px 10px;font-size:11px;letter-spacing:.04em}
+.btn:hover{background:#12466b}
+.btn.primary{background:linear-gradient(90deg,#1263a0,#1688c5);border-color:#5bcaff;color:white}
+.btn.ghost{background:transparent;border-color:#29445b;color:#9db6ca}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tag{display:inline-block;padding:3px 7px;border:1px solid #31516b;color:#9fc9e7;font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+.tag.easy{color:var(--green);border-color:#2d876b}
+.tag.medium{color:var(--gold);border-color:#8a713c}
+.tag.hard{color:var(--red);border-color:#8b4654}
+.skill{padding:11px 0;border-top:1px solid #193149}
+.skill:first-of-type{border-top:0}
+.skill-head{display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.skill-head span:last-child{color:var(--cyan);font-size:11px}
+.skill-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:5px}
+.skill .progress{height:5px;margin-top:7px}
+.chart-wrap{display:flex;align-items:center;justify-content:center;min-height:190px}
+.radar{width:min(100%,260px);height:auto}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:10px;justify-content:center}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-right:5px}
+.shop-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #193149}
+.shop-item:first-of-type{border-top:0}
+.shop-item strong{font-size:12px;display:block}
+.shop-item small{color:var(--muted);font-size:10px}
+.price{color:var(--gold);font-size:11px;white-space:nowrap}
+.view{display:none}.view.active{display:block}
+.section-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.empty-note{padding:18px;text-align:center;color:var(--muted);border:1px dashed #29445b;font-size:12px}
+.notice{border-left:2px solid var(--cyan);padding:10px 12px;background:#0b2033;color:#a9c5d9;font-size:11px;margin-top:12px}
+.footer{text-align:center;color:#49657b;font-size:10px;letter-spacing:.12em;padding:22px 0 8px}
+@media(max-width:950px){.overview{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}}
+@media(max-width:680px){
+ .app{padding:12px}.topbar{align-items:flex-start}.top-meta .system-pill{display:none}
+ .layout{grid-template-columns:1fr}.sidebar{position:static;padding:8px;overflow-x:auto}
+ .side-label,.sidebar-foot{display:none}.nav{display:flex;min-width:max-content}
+ .nav button{padding:9px 11px;font-size:11px}.nav-icon{display:none}
+ .page-head{align-items:flex-start}.page-head h1{font-size:21px}.level-chip{font-size:10px;padding:7px}
+ .overview{gap:9px}.panel{padding:13px}.stat-number{font-size:21px}
+ .section-grid,.three-col{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark"><span>✦</span></div><div>PLAYER SYSTEM<small>REAL LIFE PROGRESSION PROTOCOL</small></div></div>
+    <div class="top-meta"><span id="clock">--:--</span><span class="system-pill">● SYSTEM ONLINE</span></div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-label">MAIN MENU</div>
+      <nav class="nav" id="nav">
+        <button class="active" data-view="dashboard"><span class="nav-icon">⌂</span>Overview</button>
+        <button data-view="quests"><span class="nav-icon">⚔</span>Quest Board</button>
+        <button data-view="physical"><span class="nav-icon">◈</span>Physical Status</button>
+        <button data-view="workout"><span class="nav-icon">▣</span>Workout</button>
+        <button data-view="skills"><span class="nav-icon">✧</span>Life Skills</button>
+        <button data-view="finance"><span class="nav-icon">◇</span>Finance</button>
+        <button data-view="shop"><span class="nav-icon">▤</span>Credit Shop</button>
+        <button data-view="journal"><span class="nav-icon">▧</span>Journal</button>
+        <button data-view="calendar"><span class="nav-icon">◷</span>Schedule</button>
+        <button data-view="settings"><span class="nav-icon">⚙</span>System Connection</button>
+      </nav>
+      <div class="sidebar-foot">ADAPTIVE AI DIRECTOR<br><span style="color:var(--green)">●</span> Awaiting next analysis cycle</div>
+    </aside>
+
+    <main>
+      <section class="view active" id="dashboard">
+        <div class="page-head"><div><div class="eyebrow">PLAYER OVERVIEW / 001</div><h1>Welcome back, Player.</h1><div class="sub">Your real life is the game. Make today's actions count.</div></div><div class="level-chip">LEVEL <span id="level">01</span> · NOVICE</div></div>
+        <div class="grid overview">
+          <div class="panel"><div class="panel-title"><strong>Player profile</strong><span>ACTIVE</span></div><div class="player-card"><div class="avatar">✦</div><div><div class="player-name">PLAYER 001</div><div class="player-rank">UNREGISTERED CLASS</div><div class="stat-caption">Path: Self-development</div></div></div><div class="progress"><i id="xpbar" style="width:24%"></i></div><div class="skill-meta"><span><span id="xp">120</span> / 500 EXP</span><span>Next level</span></div></div>
+          <div class="panel"><div class="panel-title"><strong>Available credits</strong><span>WALLET</span></div><div class="stat-number" id="credits">120 <span style="font-size:12px;color:var(--gold)">CR</span></div><div class="stat-caption">Earned through completed work</div></div>
+          <div class="panel"><div class="panel-title"><strong>Active quests</strong><span>MISSIONS</span></div><div class="stat-number" id="activeCount">03</div><div class="stat-caption">Objectives in progress</div></div>
+          <div class="panel"><div class="panel-title"><strong>Skill levels</strong><span>DEVELOPMENT</span></div><div class="stat-number">04</div><div class="stat-caption">Tracked practical skills</div></div>
+        </div>
+        <div class="grid two-col">
+          <div class="panel"><div class="panel-title"><strong>Priority quests</strong><button class="btn ghost" data-goto="quests">VIEW ALL →</button></div><div id="dashboardQuests"></div><div class="notice">AI Director: Quest proposals are generated from your recorded progress. You choose what to accept.</div></div>
+          <div class="panel"><div class="panel-title"><strong>Attribute radar</strong><span>PLAYER STATUS</span></div><div class="chart-wrap"><svg class="radar" viewBox="0 0 260 220" role="img" aria-label="Illustrative player attribute radar"><g transform="translate(130 108)" fill="none" stroke="#25445e" stroke-width="1"><polygon points="0,-86 81.7,-26.5 50.5,69.5 -50.5,69.5 -81.7,-26.5"/><polygon points="0,-64.5 61.3,-19.9 37.9,52.1 -37.9,52.1 -61.3,-19.9"/><polygon points="0,-43 40.8,-13.3 25.2,34.8 -25.2,34.8 -40.8,-13.3"/><path d="M0 0V-86 M0 0L81.7-26.5 M0 0L50.5 69.5 M0 0L-50.5 69.5 M0 0L-81.7-26.5"/></g><polygon points="130,48 190,89 162,154 91,157 68,93" fill="#31baff" fill-opacity=".19" stroke="#57d0ff" stroke-width="2"/><g fill="#9fc7e1" font-size="9" text-anchor="middle"><text x="130" y="12">STR</text><text x="222" y="82">END</text><text x="184" y="198">DISC</text><text x="75" y="198">FOCUS</text><text x="35" y="82">VIT</text></g></svg></div><div class="legend"><span><i class="dot"></i>Current attributes (sample)</span></div></div>
+        </div>
+        <div class="grid three-col" style="margin-top:14px">
+          <div class="panel"><div class="panel-title"><strong>Life skill focus</strong><span>THIS WEEK</span></div><div class="skill"><div class="skill-head"><b>Cooking</b><span>LV. 02</span></div><div class="progress"><i style="width:62%"></i></div><div class="skill-meta"><span>620 / 1,000 XP</span><span>62%</span></div></div><div class="skill"><div class="skill-head"><b>Drawing</b><span>LV. 04</span></div><div class="progress"><i style="width:35%"></i></div><div class="skill-meta"><span>350 / 1,000 XP</span><span>35%</span></div></div></div>
+          <div class="panel"><div class="panel-title"><strong>Today's record</strong><span>ACTIVITY</span></div><div class="stat-number">02 <span style="font-size:12px;color:var(--green)">DONE</span></div><div class="stat-caption">Quest completions recorded today</div><div class="notice">Consistency is built through completed actions, not perfect days.</div></div>
+          <div class="panel"><div class="panel-title"><strong>System status</strong><span>AI DIRECTOR</span></div><div style="color:var(--green);font-size:12px">● Adaptive mode enabled</div><p class="stat-caption">Next scheduled analysis: 06:00</p><button class="btn" onclick="showToast('Demo: AI analysis would run through the connected backend.')">REQUEST ANALYSIS</button></div>
+        </div>
+      </section>
+
+      <section class="view" id="quests">
+        <div class="page-head"><div><div class="eyebrow">MISSION CONTROL / 002</div><h1>Quest Board</h1><div class="sub">Review proposals. Accept the objectives you are ready to pursue.</div></div><div class="level-chip">3 PROPOSALS</div></div>
+        <div class="grid section-grid">
+          <div class="panel"><div class="panel-title"><strong>Available proposals</strong><span>AWAITING PLAYER</span></div><div id="questList"></div></div>
+          <div class="panel"><div class="panel-title"><strong>Active missions</strong><span>ACCEPTED</span></div><div id="activeList"></div></div>
+        </div>
+        <div class="notice">Quest completion is a demo interaction in this prototype. In the real app, completion evidence and reward rules will be validated by the backend.</div>
+      </section>
+
+      <section class="view" id="physical">
+        <div class="page-head"><div><div class="eyebrow">CHARACTER DATA / 003</div><h1>Physical Status</h1><div class="sub">Track body measurements and physical attributes over time.</div></div></div>
+        <div class="grid two-col">
+          <div class="panel"><div class="panel-title"><strong>Body measurements</strong><span>PLAYER INPUT</span></div><div class="grid section-grid"><div><div class="stat-caption">Height</div><div class="stat-number">163 <small>cm</small></div></div><div><div class="stat-caption">Weight</div><div class="stat-number">52 <small>kg</small></div></div><div><div class="stat-caption">Target weight</div><div class="stat-number">58–60 <small>kg</small></div></div><div><div class="stat-caption">Last updated</div><div class="stat-number" style="font-size:16px">—</div></div></div><div class="notice">Sample values for layout planning. Editable measurement history will be added in the data-entry layer.</div></div>
+          <div class="panel"><div class="panel-title"><strong>Attribute radar</strong><span>ILLUSTRATIVE</span></div><div class="chart-wrap"><svg class="radar" viewBox="0 0 260 220"><g transform="translate(130 108)" fill="none" stroke="#25445e"><polygon points="0,-86 81.7,-26.5 50.5,69.5 -50.5,69.5 -81.7,-26.5"/><polygon points="0,-43 40.8,-13.3 25.2,34.8 -25.2,34.8 -40.8,-13.3"/><path d="M0 0V-86 M0 0L81.7-26.5 M0 0L50.5 69.5 M0 0L-50.5 69.5 M0 0L-81.7-26.5"/></g><polygon points="130,58 178,92 157,146 94,148 78,92" fill="#31baff" fill-opacity=".18" stroke="#57d0ff" stroke-width="2"/></svg></div></div>
+        </div>
+      </section>
+
+      <section class="view" id="workout">
+        <div class="page-head"><div><div class="eyebrow">TRAINING LOG / 004</div><h1>Workout</h1><div class="sub">Record training sessions, exercises, sets, reps and strength progression.</div></div></div>
+        <div class="grid section-grid"><div class="panel"><div class="panel-title"><strong>Training overview</strong><span>DEMO</span></div><div class="stat-number">04 <small style="font-size:12px;color:var(--muted)">sessions / week target</small></div><div class="progress"><i style="width:50%"></i></div><div class="skill-meta"><span>2 sessions logged</span><span>50%</span></div></div><div class="panel"><div class="panel-title"><strong>Recent activity</strong></div><div class="empty-note">No workout records connected yet.<br>Exercise logging will be part of the next build stage.</div></div></div>
+      </section>
+
+      <section class="view" id="skills">
+        <div class="page-head"><div><div class="eyebrow">MASTERY TREE / 005</div><h1>Life Skills</h1><div class="sub">Specific practical abilities. Progress is earned through real repetitions and demonstrated output.</div></div><div class="level-chip">4 TRACKED SKILLS</div></div>
+        <div class="grid section-grid">
+          <div class="panel"><div class="panel-title"><strong>Skill progression</strong><span>INDIVIDUAL XP</span></div>
+            <div class="skill"><div class="skill-head"><b>Cooking</b><span>LV. 02</span></div><div class="skill-meta"><span>Meal preparation · Basic techniques</span><span>620/1,000</span></div><div class="progress"><i style="width:62%"></i></div></div>
+            <div class="skill"><div class="skill-head"><b>Drawing</b><span>LV. 04</span></div><div class="skill-meta"><span>Gesture · Form · Observation</span><span>350/1,000</span></div><div class="progress"><i style="width:35%"></i></div></div>
+            <div class="skill"><div class="skill-head"><b>Sewing</b><span>LV. 01</span></div><div class="skill-meta"><span>Hand stitches · Fabric basics</span><span>180/500</span></div><div class="progress"><i style="width:36%"></i></div></div>
+            <div class="skill"><div class="skill-head"><b>Home Repairs</b><span>LV. 01</span></div><div class="skill-meta"><span>Tools · Simple maintenance</span><span>90/500</span></div><div class="progress"><i style="width:18%"></i></div></div>
+          </div>
+          <div class="panel"><div class="panel-title"><strong>Selected curriculum</strong><span>COOKING / LV. 02</span></div><div class="quest"><div><h3>Knife handling and safety</h3><p>Demonstrate safe grip, stable cutting board and controlled cuts.</p></div><span class="tag easy">MASTERED</span></div><div class="quest"><div><h3>Prepare a balanced rice meal</h3><p>Prepare a protein, vegetable and rice meal independently.</p></div><span class="tag medium">CURRENT</span></div><div class="quest"><div><h3>Plan and cook three meals</h3><p>Plan ingredients, manage timing and prepare multiple portions.</p></div><span class="tag hard">LOCKED</span></div><div class="notice">XP should reward meaningful volume, difficulty and quality—not simply opening a lesson or tapping a button.</div></div>
+        </div>
+      </section>
+
+      <section class="view" id="finance">
+        <div class="page-head"><div><div class="eyebrow">RESOURCE MANAGEMENT / 006</div><h1>Finance</h1><div class="sub">Track real-world income, expenses, savings and financial goals.</div></div></div>
+        <div class="grid section-grid"><div class="panel"><div class="panel-title"><strong>Financial overview</strong><span>MANUAL RECORDS</span></div><div class="empty-note">Connect income and expense tracking in the next stage.</div></div><div class="panel"><div class="panel-title"><strong>Financial goals</strong></div><div class="empty-note">Savings targets and budget categories will live here.</div></div></div>
+      </section>
+
+      <section class="view" id="shop">
+        <div class="page-head"><div><div class="eyebrow">REWARD EXCHANGE / 007</div><h1>Credit Shop</h1><div class="sub">Exchange earned effort for intentional comfort and leisure.</div></div><div class="level-chip">BALANCE: <span id="shopCredits">120</span> CR</div></div>
+        <div class="grid section-grid"><div class="panel"><div class="panel-title"><strong>Available rewards</strong><span>DEMO STORE</span></div>
+          <div class="shop-item"><div><strong>30 minutes guilt-free leisure</strong><small>Claim a break for entertainment.</small></div><div class="quest-right"><div class="price">30 CR</div><button class="btn" onclick="buy(30,'30 minutes leisure')">REDEEM</button></div></div>
+          <div class="shop-item"><div><strong>Favorite snack / treat</strong><small>A small planned reward.</small></div><div class="quest-right"><div class="price">50 CR</div><button class="btn" onclick="buy(50,'Favorite snack')">REDEEM</button></div></div>
+          <div class="shop-item"><div><strong>Movie night</strong><small>Dedicated evening off.</small></div><div class="quest-right"><div class="price">100 CR</div><button class="btn" onclick="buy(100,'Movie night')">REDEEM</button></div></div>
+        </div><div class="panel"><div class="panel-title"><strong>Redemption history</strong><span>LOCAL DEMO</span></div><div id="purchases" class="empty-note">No rewards redeemed yet.</div><div class="notice">Credits are fictional in-app points, separate from real money. Redemption does not purchase anything externally.</div></div></div>
+      </section>
+
+      <section class="view" id="journal">
+        <div class="page-head"><div><div class="eyebrow">PERSONAL RECORD / 008</div><h1>Journal</h1><div class="sub">Capture reflections, lessons, wins and obstacles.</div></div></div>
+        <div class="panel"><div class="panel-title"><strong>New entry</strong><span>LOCAL DEMO</span></div><textarea id="journalText" placeholder="What did you learn today? What went well? What needs attention?" style="width:100%;min-height:130px;background:#071321;border:1px solid #29445b;color:var(--text);padding:12px;resize:vertical"></textarea><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn primary" onclick="saveJournal()">SAVE ENTRY</button></div><div id="journalEntries" style="margin-top:12px"></div></div>
+      </section>
+
+      <section class="view" id="settings">
+        <div class="page-head"><div><div class="eyebrow">SYSTEM CONFIGURATION / 010</div><h1>System Connection</h1><div class="sub">Connect this app to your hosted backend and Gemini-powered AI Director.</div></div><div class="level-chip">CONNECTION SETUP</div></div>
+        <div class="grid section-grid">
+          <div class="panel">
+            <div class="panel-title"><strong>Render backend URL</strong><span>PLAYER CONFIGURATION</span></div>
+            <label class="stat-caption" for="backendUrl">Paste your Render service URL</label>
+            <input id="backendUrl" type="url" placeholder="https://your-service.onrender.com" autocomplete="url"
+              style="width:100%;margin:9px 0 12px;padding:13px;background:#071522;border:1px solid #286083;border-radius:8px;color:#e8f7ff;font:inherit;outline:none">
+            <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" id="saveBackend">SAVE CONNECTION</button>
+              <button class="btn ghost" id="clearBackend">CLEAR</button>
+            </div>
+            <div id="backendStatus" class="notice" style="margin-top:14px">No backend URL saved on this device.</div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><strong>Connection architecture</strong><span>SECURITY</span></div>
+            <div class="quest"><h3>1 · Main app</h3><p>Stores your Render service URL and sends app requests to your backend.</p></div>
+            <div class="quest"><h3>2 · Render backend</h3><p>Receives requests, validates actions and handles your app data.</p></div>
+            <div class="quest"><h3>3 · Gemini AI Director</h3><p>Analyzes your progress and proposes quests. The backend—not Gemini or the browser—controls XP and credit rewards.</p></div>
+            <div class="notice">Keep your Gemini API key in Render environment variables. Never paste it into this app or expose it in browser code.</div>
+          </div>
+        </div>
+        <div class="notice">Saving the URL only stores the connection address for now. Live Gemini requests will be enabled once the backend API routes and authentication are implemented.</div>
+      </section>
+
+      <section class="view" id="calendar">
+        <div class="page-head"><div><div class="eyebrow">TIME MANAGEMENT / 009</div><h1>Schedule</h1><div class="sub">Plan routines, sessions and upcoming objectives.</div></div></div>
+        <div class="grid section-grid"><div class="panel"><div class="panel-title"><strong>AI analysis schedule</strong><span>PROPOSED</span></div><div class="quest"><div><h3>06:00 · Daily planning</h3><p>Review current state and propose daily quests.</p></div><span class="tag">DAILY</span></div><div class="quest"><div><h3>12:00 · Progress check</h3><p>Check new activity and adjust recommendations.</p></div><span class="tag">DAILY</span></div><div class="quest"><div><h3>22:00 · Daily review</h3><p>Summarize completed work and identify gaps.</p></div><span class="tag">DAILY</span></div><div class="quest"><div><h3>Sunday · Weekly review</h3><p>Evaluate trends and curriculum direction.</p></div><span class="tag">WEEKLY</span></div></div><div class="panel"><div class="panel-title"><strong>System connection</strong><span>NOT CONNECTED</span></div><div class="empty-note">This is a front-end prototype. Scheduled Gemini calls require a secure backend and API integration.</div></div></div>
+      </section>
+      <div class="footer">PLAYER SYSTEM // PROTOTYPE BUILD 0.1 // LOCAL DEMO DATA</div>
+    </main>
+  </div>
+</div>
+<div id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#102d46;border:1px solid #48bfff;color:#e7f7ff;padding:10px 16px;opacity:0;pointer-events:none;transition:.2s;z-index:10;font-size:12px"></div>
+<script>
+const initialQuests=[
+ {id:1,title:"Prepare a complete meal",desc:"Cook a protein, vegetable and rice meal independently.",difficulty:"MEDIUM",reward:35,status:"proposed"},
+ {id:2,title:"Complete five gesture studies",desc:"Draw five timed gesture sketches and review proportions.",difficulty:"MEDIUM",reward:30,status:"proposed"},
+ {id:3,title:"Practice three basic stitches",desc:"Create straight, backstitch and running-stitch samples.",difficulty:"EASY",reward:20,status:"proposed"},
+ {id:4,title:"Record a workout session",desc:"Log exercises, sets, reps and effort after training.",difficulty:"EASY",reward:15,status:"active"}
+];
+let quests=JSON.parse(localStorage.getItem("lifeRpgQuests")||"null")||initialQuests;
+let credits=Number(localStorage.getItem("lifeRpgCredits")||120);
+let xp=Number(localStorage.getItem("lifeRpgXp")||120);
+let purchases=JSON.parse(localStorage.getItem("lifeRpgPurchases")||"[]");
+function persist(){localStorage.setItem("lifeRpgQuests",JSON.stringify(quests));localStorage.setItem("lifeRpgCredits",credits);localStorage.setItem("lifeRpgXp",xp);localStorage.setItem("lifeRpgPurchases",JSON.stringify(purchases));}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.opacity=1;clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.opacity=0,2300)}
+function renderQuests(){
+ const proposed=quests.filter(q=>q.status==="proposed"),active=quests.filter(q=>q.status==="active");
+ const row=q=>`<div class="quest"><div><h3>${q.title}</h3><p>${q.desc}</p><span class="tag ${q.difficulty.toLowerCase()}">${q.difficulty}</span></div><div class="quest-right"><div class="reward">+${q.reward} CR</div>${q.status==="proposed"?`<button class="btn primary" onclick="acceptQuest(${q.id})">ACCEPT</button>`:`<button class="btn" onclick="completeQuest(${q.id})">COMPLETE</button>`}</div></div>`;
+ document.getElementById("questList").innerHTML=proposed.length?proposed.map(row).join(""):'<div class="empty-note">No pending proposals.</div>';
+ document.getElementById("activeList").innerHTML=active.length?active.map(row).join(""):'<div class="empty-note">No active quests. Accept a proposal to begin.</div>';
+ document.getElementById("dashboardQuests").innerHTML=(proposed.slice(0,2).concat(active.slice(0,1))).map(row).join("")||'<div class="empty-note">No quests to display.</div>';
+ document.getElementById("activeCount").textContent=String(active.length).padStart(2,"0");
+ document.getElementById("credits").innerHTML=credits+' <span style="font-size:12px;color:var(--gold)">CR</span>';
+ document.getElementById("shopCredits").textContent=credits;
+ document.getElementById("xp").textContent=xp;
+ document.getElementById("xpbar").style.width=Math.min(100,(xp%500)/5)+"%";
+ document.getElementById("level").textContent=String(Math.floor(xp/500)+1).padStart(2,"0");
+}
+function acceptQuest(id){const q=quests.find(q=>q.id===id);if(q){q.status="active";persist();renderQuests();showToast("Quest accepted. Your objective is now active.");}}
+function completeQuest(id){const q=quests.find(q=>q.id===id);if(q&&q.status==="active"){q.status="completed";credits+=q.reward;xp+=q.reward*2;persist();renderQuests();showToast(`Quest completed. +${q.reward} CR and ${q.reward*2} EXP (demo).`);}}
+function buy(cost,name){if(credits<cost){showToast("Insufficient credits.");return;}credits-=cost;purchases.unshift({name,cost,date:new Date().toLocaleDateString()});persist();renderQuests();renderPurchases();showToast("Reward redeemed: "+name);}
+function renderPurchases(){document.getElementById("purchases").innerHTML=purchases.length?purchases.map(p=>`<div class="shop-item"><div><strong>${p.name}</strong><small>${p.date}</small></div><span class="price">−${p.cost} CR</span></div>`).join(""):"No rewards redeemed yet."}
+function saveJournal(){const box=document.getElementById("journalText"),v=box.value.trim();if(!v){showToast("Write an entry first.");return;}const entries=JSON.parse(localStorage.getItem("lifeRpgJournal")||"[]");entries.unshift({text:v,date:new Date().toLocaleString()});localStorage.setItem("lifeRpgJournal",JSON.stringify(entries));box.value="";renderJournal();showToast("Journal entry saved on this device.");}
+function renderJournal(){const entries=JSON.parse(localStorage.getItem("lifeRpgJournal")||"[]");document.getElementById("journalEntries").innerHTML=entries.map(e=>`<div class="quest"><div><h3>${e.date}</h3><p style="white-space:pre-wrap">${e.text.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</p></div></div>`).join("")}
+const backendInput=document.getElementById("backendUrl");
+const backendStatus=document.getElementById("backendStatus");
+const savedBackend=localStorage.getItem("lifeRpgBackendUrl")||"";
+backendInput.value=savedBackend;
+if(savedBackend) backendStatus.textContent="Backend URL saved on this device: "+savedBackend+" · Live API connection is not enabled yet.";
+document.getElementById("saveBackend").addEventListener("click",()=>{
+  const value=backendInput.value.trim().replace(/\\/$/,"");
+  if(!value){backendStatus.textContent="Enter your Render URL first.";return;}
+  try{
+    const parsed=new URL(value);
+    if(parsed.protocol!=="https:" && parsed.hostname!=="localhost"){backendStatus.textContent="Use an HTTPS Render URL.";return;}
+    localStorage.setItem("lifeRpgBackendUrl",value);
+    backendInput.value=value;
+    backendStatus.textContent="Backend URL saved on this device: "+value+" · Live API connection will be enabled after backend routes are added.";
+    showToast("Backend URL saved.");
+  }catch(err){backendStatus.textContent="That URL does not look valid. Check it and try again.";}
+});
+document.getElementById("clearBackend").addEventListener("click",()=>{
+  localStorage.removeItem("lifeRpgBackendUrl");backendInput.value="";
+  backendStatus.textContent="Backend URL cleared from this device.";showToast("Backend URL cleared.");
+});
+document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-view]");if(!b)return;document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.view));});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-goto]");if(!b)return;const target=b.dataset.goto;document.querySelector(`.nav button[data-view="${target}"]`).click();});
+function tick(){document.getElementById("clock").textContent=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});}
+tick();setInterval(tick,30000);renderQuests();renderPurchases();renderJournal();
+</script>
+</body>
+</html>
