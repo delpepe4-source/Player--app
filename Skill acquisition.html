@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#030914">
+<title>Real Life RPG - Skill Acquisition</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cyan:#55dfff;
+  --blue:#238bff;
+  --text:#e7f8ff;
+  --muted:#8caec4;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; min-height:100vh; color:var(--text);
+  font-family:'Rajdhani',sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 0%,#102b4a 0%,transparent 55%),
+    linear-gradient(160deg,#030914,#071629 55%,#020711);
+  overflow-x:hidden;
+}
+.scanlines {
+  position:fixed; inset:0; z-index:5; pointer-events:none;
+  opacity:.10;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(105,213,255,.12) 4px);
+}
+.container {
+  width:min(100%,540px); margin:auto; padding:22px 15px 35px;
+}
+.system-header { text-align:center; margin-bottom:22px; }
+.system-title {
+  font-family:'Orbitron',sans-serif; font-size:19px;
+  font-weight:700; letter-spacing:4px; color:#bcefff;
+  text-shadow:0 0 12px rgba(65,203,255,.8);
+}
+.system-subtitle {
+  margin-top:6px; color:#70b9d9;
+  font-size:12px; letter-spacing:3px;
+}
+.panel {
+  margin-bottom:17px; padding:17px;
+  border:1px solid rgba(79,204,255,.48);
+  border-radius:9px;
+  background:linear-gradient(135deg,rgba(14,52,85,.70),rgba(5,19,39,.73));
+  backdrop-filter:blur(12px);
+  box-shadow:0 0 9px rgba(42,176,255,.15),inset 0 0 18px rgba(42,176,255,.045);
+}
+.panel-title {
+  font-family:'Orbitron',sans-serif; font-size:12px;
+  letter-spacing:2px; color:var(--cyan);
+  margin-bottom:15px; text-shadow:0 0 8px rgba(65,203,255,.55);
+}
+.divider {
+  height:1px; margin:13px 0;
+  background:linear-gradient(90deg,transparent,rgba(80,207,255,.55),transparent);
+}
+.muted { color:var(--muted); }
+.eyebrow {
+  font-family:'Orbitron',sans-serif; font-size:9px;
+  letter-spacing:1.5px; color:#70b9d9;
+}
+.top-stats,.category-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+}
+.stat-box,.attribute {
+  padding:12px; border:1px solid rgba(78,190,255,.27);
+  border-radius:6px;
+  background:linear-gradient(135deg,rgba(22,85,133,.30),rgba(4,21,43,.38));
+}
+.stat-number {
+  font-family:'Orbitron',sans-serif; color:#e4faff;
+  font-size:20px; margin-top:5px;
+}
+.progress-track {
+  height:8px; border:1px solid rgba(79,204,255,.35);
+  border-radius:20px; background:rgba(0,7,19,.65); overflow:hidden;
+}
+.progress-fill {
+  height:100%; border-radius:20px;
+  background:linear-gradient(90deg,#147bff,#56e4ff);
+  box-shadow:0 0 12px #25aaff; transition:width .25s;
+}
+.category {
+  width:100%; text-align:left; color:var(--text);
+  padding:13px 12px; border:1px solid rgba(78,190,255,.3);
+  border-radius:7px;
+  background:linear-gradient(135deg,rgba(22,85,133,.30),rgba(4,21,43,.48));
+  cursor:pointer;
+}
+.category.active {
+  border-color:rgba(104,224,255,.9);
+  box-shadow:0 0 13px rgba(49,175,255,.2);
+}
+.cat-icon { font-size:22px; color:var(--cyan); display:block; margin-bottom:8px; }
+.cat-name { font-family:'Orbitron',sans-serif; font-size:10px; letter-spacing:1px; display:block; }
+.cat-desc { font-size:12px; color:var(--muted); display:block; margin-top:4px; }
+.cat-level { font-size:11px; color:var(--cyan); display:block; margin-top:9px; }
+.lesson-card {
+  border:1px solid rgba(78,193,255,.35); border-radius:7px;
+  padding:13px; margin-bottom:10px;
+  background:linear-gradient(110deg,rgba(24,103,164,.25),rgba(10,37,72,.42));
+}
+.lesson-head { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+.lesson-name { font-size:16px; font-weight:700; color:#e4f8ff; }
+.lesson-meta { font-size:12px; color:var(--muted); margin-top:5px; }
+.lesson-reward { font-size:12px; color:#65dfff; margin-top:9px; }
+.pill {
+  font-family:'Orbitron',sans-serif; font-size:8px; letter-spacing:1px;
+  padding:5px 7px; border:1px solid rgba(85,223,255,.45);
+  border-radius:4px; color:var(--cyan); white-space:nowrap;
+}
+button {
+  border:1px solid rgba(91,218,255,.65); border-radius:5px;
+  background:linear-gradient(135deg,rgba(31,145,220,.4),rgba(13,68,122,.65));
+  color:#d9f8ff; font-family:'Orbitron',sans-serif;
+  font-size:10px; letter-spacing:1px; padding:10px 12px; cursor:pointer;
+}
+button:disabled { opacity:.45; cursor:not-allowed; }
+.action-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.secondary { background:rgba(25,116,180,.15); }
+.detail-list { padding-left:20px; margin:9px 0 14px; }
+.detail-list li { padding:3px 0; color:#cce6f4; font-size:15px; }
+.check-row {
+  display:flex; align-items:flex-start; gap:9px;
+  margin:9px 0; font-size:14px; color:#cce6f4;
+}
+.check-row input { accent-color:#35cfff; margin-top:4px; }
+.journal-input {
+  width:100%; min-height:75px; resize:vertical;
+  background:rgba(0,7,19,.5); border:1px solid rgba(78,190,255,.3);
+  border-radius:6px; color:var(--text); padding:10px;
+  font:14px 'Rajdhani',sans-serif;
+}
+.notice { text-align:center; color:#a9dff2; font-size:14px; }
+.notice strong {
+  display:block; color:#70e4ff; font-family:'Orbitron',sans-serif;
+  font-size:10px; margin-bottom:7px; letter-spacing:2px;
+}
+.footer {
+  text-align:center; color:rgba(119,173,202,.6);
+  font-family:'Orbitron',sans-serif; font-size:9px;
+  letter-spacing:2px; margin-top:25px;
+}
+.hidden { display:none; }
+@media(max-width:360px) {
+  .container { padding:18px 10px; }
+  .panel { padding:14px; }
+}
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<main class="container">
+
+<header class="system-header">
+  <div class="system-title">SYSTEM</div>
+  <div class="system-subtitle">SKILL ACQUISITION</div>
+  <div class="eyebrow" style="margin-top:7px">KNOWLEDGE DEVELOPMENT MODULE</div>
+</header>
+
+<section class="panel">
+  <div class="panel-title">SKILL STATUS</div>
+  <div class="top-stats">
+    <div class="stat-box">
+      <div class="eyebrow">TOTAL SKILL LEVEL</div>
+      <div class="stat-number" id="totalLevel">LV. 01</div>
+    </div>
+    <div class="stat-box">
+      <div class="eyebrow">TOTAL SKILL EXP</div>
+      <div class="stat-number" id="totalExp">0</div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:7px;font-size:13px">
+    <span class="muted">NEXT LEVEL PROGRESS</span>
+    <span id="totalProgressText">0 / 1,000 EXP</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="totalProgress" style="width:0%"></div>
+  </div>
+  <div class="eyebrow" style="text-align:right;margin-top:8px">LEARN · PRACTICE · MASTER</div>
+</section>
+
+<section class="panel">
+  <div class="panel-title">AVAILABLE SKILL CATEGORIES</div>
+  <div class="category-grid" id="categoryGrid"></div>
+</section>
+
+<section class="panel">
+  <div class="panel-title">LEARNING PATH</div>
+  <div id="selectedSkillHeader"></div>
+  <div class="divider"></div>
+  <div id="lessonList"></div>
+</section>
+
+<section class="panel hidden" id="lessonDetail">
+  <div class="panel-title">LESSON BRIEFING</div>
+  <div id="lessonDetailContent"></div>
+</section>
+
+<section class="panel">
+  <div class="panel-title">SKILL JOURNAL</div>
+  <div class="muted" style="font-size:13px;margin-bottom:9px">
+    Record what you practiced, what challenged you, and what you learned.
+  </div>
+  <textarea id="journal" class="journal-input" placeholder="Write your training notes here..."></textarea>
+  <div class="action-row">
+    <button id="saveJournal">SAVE ENTRY</button>
+    <span class="eyebrow" id="journalStatus"></span>
+  </div>
+  <div id="journalEntries" style="margin-top:12px"></div>
+</section>
+
+<section class="panel notice">
+  <strong>SYSTEM NOTICE</strong>
+  Knowledge is another form of power. Begin your training.
+</section>
+
+<footer class="footer">REAL LIFE RPG // SYSTEM ONLINE</footer>
+</main>
+
+<script>
+const catalog = [
+{
+ id:"cooking",name:"COOKING",icon:"♨",desc:"Food preparation",
+ lessons:[
+  {
+   title:"Prepare Your First Meal",level:"BEGINNER",time:"15–20 MIN",exp:100,
+   materials:["2 eggs","Cooking oil or butter","Salt","Frying pan and spatula"],
+   steps:[
+    "Wash your hands and clean your work surface.",
+    "Crack the eggs into a bowl and check for shell fragments.",
+    "Add a small pinch of salt and whisk until combined.",
+    "If unfamiliar with the stove, ask an experienced cook for help. Heat the pan over low to medium heat.",
+    "Add a little oil or butter, then pour in the eggs.",
+    "Gently stir with a spatula until the eggs are fully set but still soft.",
+    "Turn off the heat, move the pan away from the burner, and serve."
+   ],
+   checks:[
+    "I prepared the ingredients and workspace safely.",
+    "I completed the cooking process and turned off the heat.",
+    "I can describe how heat affected the eggs."
+   ],
+   note:"Kitchen safety: keep handles turned inward, avoid touching hot cookware, and never leave a heated stove unattended."
+  },
+  {
+   title:"Kitchen Safety & Knife Basics",level:"BEGINNER",time:"20 MIN",exp:120,
+   materials:["Chopping board","Kitchen knife","Stable vegetables such as cucumber"],
+   steps:[
+    "Place a damp cloth under the chopping board so it does not slide.",
+    "Choose a stable, appropriate knife.",
+    "Hold the food with fingertips curled away from the blade.",
+    "Cut slowly with controlled movements. Never rush or catch a falling knife.",
+    "Wash, dry, and store the knife safely."
+   ],
+   checks:["My board stayed stable.","I used a safe grip and slow controlled cuts.","I cleaned and stored the knife safely."],
+   note:"If you are new to knives, practice with supervision and start with soft foods."
+  }
+ ]
+},
+{
+ id:"home",name:"HOME REPAIR",icon:"⚒",desc:"Maintenance basics",
+ lessons:[
+  {
+   title:"Use a Screwdriver Correctly",level:"BEGINNER",time:"10–15 MIN",exp:80,
+   materials:["Manual screwdriver that fits the screw","Spare screw and safe practice item"],
+   steps:[
+    "Choose a screwdriver tip that fits the screw head snugly.",
+    "Place the item on a stable surface.",
+    "Keep the screwdriver aligned with the screw.",
+    "Turn slowly with steady pressure. Do not force a slipping tool.",
+    "Stop if the screw or material begins to split."
+   ],
+   checks:["I selected the correct screwdriver.","I kept the tool aligned.","I completed the task without forcing it."],
+   note:"Do not attempt repairs involving live electrical wiring, gas lines, or structural components. Use a qualified professional."
+  },
+  {
+   title:"Build a Basic Repair Kit",level:"BEGINNER",time:"15 MIN",exp:70,
+   materials:["Small box or pouch","Tape measure","Screwdrivers","Pliers","Work gloves"],
+   steps:[
+    "Choose a dry, secure storage place.",
+    "Check each tool for damage before storing it.",
+    "Group tools so sharp or pointed items are protected.",
+    "Label the kit and keep it away from children.",
+    "Make a list of tools or supplies you still need."
+   ],
+   checks:["Tools are clean and undamaged.","Sharp items are stored safely.","I know where the kit is stored."],
+   note:"A basic kit is for simple household tasks only. Leave hazardous repairs to trained professionals."
+  }
+ ]
+},
+{
+ id:"finance",name:"FINANCE",icon:"₱",desc:"Money management",
+ lessons:[
+  {
+   title:"Build a Simple Weekly Budget",level:"BEGINNER",time:"20 MIN",exp:100,
+   materials:["Notebook or spreadsheet","Calculator","Recent expense notes or receipts"],
+   steps:[
+    "Write down the money you expect to receive this week.",
+    "List fixed expenses such as transport, bills, or subscriptions.",
+    "Estimate flexible needs such as food and supplies.",
+    "Set a realistic savings amount, even if it is small.",
+    "Subtract planned expenses and savings from your available money.",
+    "Review the plan and adjust it so essential needs come first."
+   ],
+   checks:["I listed my expected income.","I separated needs from wants.","My planned spending does not exceed available money."],
+   note:"Do not share account numbers, passwords, or private financial details in your journal."
+  },
+  {
+   title:"Track Seven Days of Spending",level:"BEGINNER",time:"5 MIN PER DAY",exp:90,
+   materials:["Notebook or spreadsheet"],
+   steps:[
+    "Create columns for date, category, amount, and need or want.",
+    "Record each purchase as soon as practical.",
+    "At the end of each day, total your spending.",
+    "After seven days, identify one expense you could reduce."
+   ],
+   checks:["I recorded my purchases consistently.","I calculated my weekly total.","I identified one useful change."],
+   note:"Use approximate amounts if you prefer not to store sensitive financial details."
+  }
+ ]
+},
+{
+ id:"firstaid",name:"FIRST AID",icon:"✚",desc:"Emergency readiness",
+ lessons:[
+  {
+   title:"Prepare a Home Emergency Kit",level:"BEGINNER",time:"25 MIN",exp:100,
+   materials:["Clean container or bag","Flashlight and batteries","Drinking water","Basic first-aid supplies","Whistle","Emergency contact information"],
+   steps:[
+    "Choose a container that is easy to carry and keep dry.",
+    "Add a flashlight, batteries, whistle, and drinking water.",
+    "Include basic first-aid supplies and personal essentials.",
+    "Add emergency contact information in a waterproof sleeve.",
+    "Check expiry dates and replace used or expired items regularly.",
+    "Store the kit where everyone in the household can find it."
+   ],
+   checks:["My kit contains basic emergency supplies.","I know where it is stored.","I have checked expiry dates."],
+   note:"This is preparedness education, not medical training. Learn CPR and emergency treatment from a certified instructor."
+  },
+  {
+   title:"Recognize When to Call for Help",level:"BEGINNER",time:"10 MIN",exp:80,
+   materials:["Phone or written emergency contact list"],
+   steps:[
+    "Learn your local emergency number and household contact plan.",
+    "Check that the scene is safe before approaching.",
+    "Call emergency services for severe injury, difficulty breathing, unconsciousness, or other life-threatening symptoms.",
+    "Follow the dispatcher's instructions. Do not move someone with a possible serious neck or back injury unless there is immediate danger."
+   ],
+   checks:["I know how to contact emergency services.","I can identify situations needing urgent help.","I know to follow dispatcher instructions."],
+   note:"For hands-on first aid and CPR, take an accredited course. Never practice medical procedures on an injured person."
+  }
+ ]
+},
+{
+ id:"communication",name:"COMMUNICATION",icon:"◉",desc:"Speaking and listening",
+ lessons:[
+  {
+   title:"Practice Active Listening",level:"BEGINNER",time:"10 MIN",exp:80,
+   materials:["A willing conversation partner"],
+   steps:[
+    "Choose a topic and give the speaker your full attention.",
+    "Avoid interrupting or planning your reply while they speak.",
+    "Ask one open question to clarify what they mean.",
+    "Summarize their main point in your own words.",
+    "Ask whether your summary was accurate."
+   ],
+   checks:["I listened without interrupting.","I asked a useful follow-up question.","I summarized the speaker's point accurately."],
+   note:"Respect boundaries. A person can choose not to discuss a topic."
+  },
+  {
+   title:"Give a One-Minute Introduction",level:"BEGINNER",time:"15 MIN",exp:100,
+   materials:["Timer","Optional phone voice recorder"],
+   steps:[
+    "Write three points: who you are, what interests you, and what you are working toward.",
+    "Keep the introduction to about one minute.",
+    "Speak at a steady pace and use simple language.",
+    "Practice once, then record a second attempt if comfortable.",
+    "Notice one strength and one thing to improve."
+   ],
+   checks:["My introduction has a clear beginning and ending.","I stayed close to one minute.","I identified one improvement."],
+   note:"You do not need to share private details to introduce yourself."
+  }
+ ]
+},
+{
+ id:"technology",name:"TECHNOLOGY",icon:"⌘",desc:"Digital confidence",
+ lessons:[
+  {
+   title:"Organize Your Digital Files",level:"BEGINNER",time:"15 MIN",exp:80,
+   materials:["Computer or phone"],
+   steps:[
+    "Create a main folder for a project or subject.",
+    "Add clearly named subfolders such as Documents, Images, and Notes.",
+    "Rename files using descriptive names and dates.",
+    "Move outdated files into an archive folder instead of deleting important files immediately.",
+    "Check that you can find a file again."
+   ],
+   checks:["My folders have clear names.","I can locate a saved file quickly.","I avoided deleting anything important."],
+   note:"Do not store passwords or sensitive identity documents in unsecured folders."
+  },
+  {
+   title:"Create a Useful Spreadsheet",level:"BEGINNER",time:"20 MIN",exp:110,
+   materials:["Excel, Google Sheets, or another spreadsheet app"],
+   steps:[
+    "Create columns for Item, Category, and Amount.",
+    "Enter five sample items using fictional or non-sensitive data.",
+    "Use a SUM formula to total the amounts.",
+    "Format the header row so it is easy to read.",
+    "Change one amount and confirm the total updates."
+   ],
+   checks:["I created and labeled columns.","My SUM formula works.","I can explain what the formula does."],
+   note:"Use fictional sample data for practice."
+  }
+ ]
+},
+{
+ id:"creative",name:"CREATIVITY",icon:"✧",desc:"Making and designing",
+ lessons:[
+  {
+   title:"Take a Better Everyday Photo",level:"BEGINNER",time:"15 MIN",exp:90,
+   materials:["Phone camera"],
+   steps:[
+    "Clean your camera lens with a soft cloth.",
+    "Choose a clear subject and remove distracting background objects.",
+    "Move near a window or use soft natural light.",
+    "Try placing the subject slightly off-center.",
+    "Take three versions from different angles and compare them."
+   ],
+   checks:["My subject is clear.","I considered lighting and background.","I selected the strongest of three photos."],
+   note:"Ask permission before photographing people or sharing images of them."
+  },
+  {
+   title:"Create a Visual Moodboard",level:"BEGINNER",time:"20 MIN",exp:100,
+   materials:["Paper and pen or a design app","Three to five reference images"],
+   steps:[
+    "Choose a theme such as a room, outfit, or personal project.",
+    "Collect three to five images that fit the theme.",
+    "Identify repeated colors, shapes, or textures.",
+    "Arrange the references into a simple board.",
+    "Write one sentence describing the visual direction."
+   ],
+   checks:["I chose one clear theme.","My references share a visual connection.","I can explain the direction in one sentence."],
+   note:"Use images you have permission to reuse if publishing your moodboard."
+  }
+ ]
+},
+{
+ id:"outdoor",name:"OUTDOOR",icon:"⌖",desc:"Navigation and readiness",
+ lessons:[
+  {
+   title:"Plan a Safe Local Route",level:"BEGINNER",time:"15 MIN",exp:90,
+   materials:["Map app or printed map","Phone with sufficient battery"],
+   steps:[
+    "Choose a familiar destination in a public area.",
+    "Check the route, travel time, and available transport options.",
+    "Identify a well-lit alternative route and a safe public place along the way.",
+    "Tell a trusted person your plan when appropriate.",
+    "Check weather and phone battery before leaving."
+   ],
+   checks:["I identified my destination and route.","I have an alternative plan.","I considered weather and personal safety."],
+   note:"Avoid isolated routes and do not rely only on a phone signal or battery."
+  },
+  {
+   title:"Start a Small Container Garden",level:"BEGINNER",time:"20 MIN",exp:100,
+   materials:["Container with drainage","Potting mix","Suitable seeds or seedlings","Water"],
+   steps:[
+    "Choose a plant suitable for your climate and available sunlight.",
+    "Use a clean container with drainage holes.",
+    "Fill it with suitable potting mix.",
+    "Plant seeds or seedlings at the recommended depth.",
+    "Water gently and place the container where the plant gets suitable light.",
+    "Check moisture regularly without waterlogging the soil."
+   ],
+   checks:["My container drains properly.","I selected a suitable plant and location.","I know how often to check the soil."],
+   note:"Wash hands after handling soil and check local guidance for edible plants."
+  }
+ ]
+}
+];
+
+const KEY="realLifeRpgSkillsV1";
+let state=JSON.parse(localStorage.getItem(KEY)||"null")||{
+ selected:"cooking",completed:{},journal:[]
+};
+
+const $=id=>document.getElementById(id);
+const totalExp=()=>Object.values(state.completed).reduce((sum,item)=>sum+item.exp,0);
+const levelFor=exp=>Math.floor(exp/1000)+1;
+
+function saveState(){
+ localStorage.setItem(KEY,JSON.stringify(state));
+}
+
+function renderStatus(){
+ const exp=totalExp(),within=exp%1000;
+ $("totalLevel").textContent="LV. "+String(levelFor(exp)).padStart(2,"0");
+ $("totalExp").textContent=exp.toLocaleString();
+ $("totalProgressText").textContent=within.toLocaleString()+" / 1,000 EXP";
+ $("totalProgress").style.width=(within/10)+"%";
+}
+
+function renderCategories(){
+ const grid=$("categoryGrid");
+ grid.innerHTML="";
+ catalog.forEach(cat=>{
+  const exp=cat.lessons.reduce((sum,lesson)=>{
+   return sum+(state.completed[cat.id+"_"+lesson.title]?.exp||0);
+  },0);
+  const btn=document.createElement("button");
+  btn.className="category"+(state.selected===cat.id?" active":"");
+  btn.innerHTML=`
+   <span class="cat-icon">${cat.icon}</span>
+   <span class="cat-name">${cat.name}</span>
+   <span class="cat-desc">${cat.desc}</span>
+   <span class="cat-level">LV. ${String(levelFor(exp)).padStart(2,"0")} · ${exp} EXP</span>`;
+  btn.addEventListener("click",()=>{
+   state.selected=cat.id;
+   renderCategories();
+   renderLessons();
+   $("lessonDetail").classList.add("hidden");
+  });
+  grid.appendChild(btn);
+ });
+}
+
+function renderLessons(){
+ const cat=catalog.find(c=>c.id===state.selected);
+ $("selectedSkillHeader").innerHTML=`
+  <div style="font-family:Orbitron,sans-serif;color:#bcefff;font-size:16px">${cat.name}</div>
+  <div class="muted" style="font-size:13px;margin-top:4px">
+   ${cat.desc.toUpperCase()} · ${cat.lessons.length} AVAILABLE LESSONS
+  </div>`;
+ const list=$("lessonList");
+ list.innerHTML="";
+ cat.lessons.forEach((lesson,index)=>{
+  const key=cat.id+"_"+lesson.title;
+  const done=!!state.completed[key];
+  const card=document.createElement("div");
+  card.className="lesson-card";
+  card.innerHTML=`
+   <div class="lesson-head">
+    <div>
+     <div class="lesson-name">${String(index+1).padStart(2,"0")} // ${lesson.title}</div>
+     <div class="lesson-meta">${lesson.time} · ${lesson.level}</div>
+    </div>
+    <span class="pill">${done?"COMPLETED":"AVAILABLE"}</span>
+   </div>
+   <div class="lesson-reward">REWARD: +${lesson.exp} SKILL EXP</div>
+   <div class="action-row">
+    <button>${done?"REVIEW LESSON":"OPEN LESSON"}</button>
+   </div>`;
+  card.querySelector("button").addEventListener("click",()=>openLesson(cat,lesson));
+  list.appendChild(card);
+ });
+}
+
+function openLesson(cat,lesson){
+ const key=cat.id+"_"+lesson.title;
+ const saved=!!state.completed[key];
+ $("lessonDetail").classList.remove("hidden");
+ $("lessonDetailContent").innerHTML=`
+  <div class="lesson-head">
+   <div>
+    <div style="font-family:Orbitron,sans-serif;color:#bcefff;font-size:15px">${lesson.title}</div>
+    <div class="lesson-meta">${cat.name} · ${lesson.level} · ${lesson.time}</div>
+   </div>
+   <span class="pill">${saved?"COMPLETED":"ACTIVE LESSON"}</span>
+  </div>
+  <div class="divider"></div>
+  <div class="eyebrow">REQUIRED MATERIALS</div>
+  <ul class="detail-list">${lesson.materials.map(x=>`<li>${x}</li>`).join("")}</ul>
+  <div class="eyebrow">STEP-BY-STEP INSTRUCTIONS</div>
+  <ol class="detail-list">${lesson.steps.map(x=>`<li>${x}</li>`).join("")}</ol>
+  <div class="divider"></div>
+  <div class="eyebrow">COMPLETION REQUIREMENTS</div>
+  <div id="lessonChecks">
+   ${lesson.checks.map((x,i)=>`
+    <label class="check-row">
+     <input type="checkbox" ${saved?"checked disabled":""} data-check="${i}">
+     <span>${x}</span>
+    </label>`).join("")}
+  </div>
+  <div class="muted" style="font-size:12px;margin:9px 0">${lesson.note}</div>
+  <div class="action-row">
+   <button id="completeLesson" ${saved?"disabled":""}>${saved?"LESSON COMPLETED":"COMPLETE LESSON"}</button>
+   <button class="secondary" id="closeLesson">CLOSE</button>
+  </div>
+  <div class="lesson-reward">REWARD: +${lesson.exp} SKILL EXP</div>`;
+
+ $("closeLesson").addEventListener("click",()=>$("lessonDetail").classList.add("hidden"));
+
+ $("completeLesson").addEventListener("click",()=>{
+  const checks=[...$("lessonChecks").querySelectorAll("input")];
+  if(!checks.every(c=>c.checked)){
+   alert("Complete all requirements before claiming your skill EXP.");
+   return;
+  }
+  state.completed[key]={exp:lesson.exp,date:new Date().toLocaleDateString()};
+  saveState();
+  renderStatus();
+  renderCategories();
+  renderLessons();
+  openLesson(cat,lesson);
+  alert("LESSON COMPLETE! +"+lesson.exp+" SKILL EXP");
+ });
+}
+
+function renderJournal(){
+ const list=$("journalEntries");
+ list.innerHTML="";
+ state.journal.slice().reverse().forEach(entry=>{
+  const div=document.createElement("div");
+  div.className="lesson-card";
+  const date=document.createElement("div");
+  date.className="eyebrow";
+  date.textContent=entry.date;
+  const body=document.createElement("div");
+  body.style.whiteSpace="pre-wrap";
+  body.style.marginTop="6px";
+  body.textContent=entry.text;
+  div.append(date,body);
+  list.appendChild(div);
+ });
+}
+
+$("saveJournal").addEventListener("click",()=>{
+ const text=$("journal").value.trim();
+ if(!text){
+  $("journalStatus").textContent="WRITE AN ENTRY FIRST";
+  return;
+ }
+ state.journal.push({date:new Date().toLocaleString(),text});
+ saveState();
+ $("journal").value="";
+ $("journalStatus").textContent="ENTRY SAVED";
+ renderJournal();
+});
+
+renderStatus();
+renderCategories();
+renderLessons();
+renderJournal();
+</script>
+</body>
+</html>
